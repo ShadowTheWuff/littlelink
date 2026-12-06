@@ -190,6 +190,11 @@
     </style>
 
     <!--
+      Challenge suspicious sign-ups requires ClerkJS 6.39.0 or later.
+      Keep the separately loaded Clerk UI at 1.38.0 or later as a compatibility
+      baseline (required for supported custom sign-up flows). Verify the actual
+      browser-loaded versions before updating protection in the Clerk Dashboard.
+      The major-version URLs intentionally track compatible releases.
       Clerk's UI + vanilla-JS SDK, production instance. Both scripts have
       to point at the same instance's custom domain as the publishable key
       below (see the note at the top of this file).
