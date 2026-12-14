@@ -24,7 +24,7 @@
     busy = true;
     try {
       var response = await fetch('/api/now-playing', {
-        cache: 'no-store', signal: AbortSignal.timeout(10000)
+        signal: AbortSignal.timeout(10000)
       });
       var data = await response.json();
       if (!response.ok) {

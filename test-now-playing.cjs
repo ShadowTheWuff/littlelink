@@ -1,10 +1,10 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const handler = require('./api/now-playing.js');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
 test('Last.fm backend handles live, idle, empty, and failure responses without exposing credentials', async () => {
+  const { default: handler } = await import('./api/now-playing.js');
   const originalFetch = global.fetch;
   const originalKey = process.env.LASTFM_API_KEY;
   function response() {
@@ -20,11 +20,15 @@ test('Last.fm backend handles live, idle, empty, and failure responses without e
     let res = response();
     await handler({ method: 'GET' }, res);
     assert.equal(res.code, 503);
+    assert.equal(res.headers['Cache-Control'], 'no-store');
+    assert.equal(res.headers['Vercel-CDN-Cache-Control'], 'no-store');
     assert.equal(res.body.error, 'not_configured');
     process.env.LASTFM_API_KEY = 'test-private-key';
     res = response();
     await handler({ method: 'POST' }, res);
     assert.equal(res.code, 405);
+    assert.equal(res.headers['Cache-Control'], 'no-store');
+    assert.equal(res.headers['Vercel-CDN-Cache-Control'], 'no-store');
     const track = { name: '<song>', artist: { '#text': 'Artist' }, album: { '#text': 'Album' }, '@attr': { nowplaying: 'true' } };
     for (const [tracks, expected] of [[[track], true], [[{ ...track, '@attr': {} }], false], [[], false]]) {
       global.fetch = async url => {
@@ -37,7 +41,8 @@ test('Last.fm backend handles live, idle, empty, and failure responses without e
       assert.equal(res.body.playing, expected);
       assert.equal(res.body.track === null, tracks.length === 0);
       assert.ok(!JSON.stringify(res.body).includes('test-private-key'));
-      assert.equal(res.headers['Cache-Control'], 'no-store');
+      assert.equal(res.headers['Cache-Control'], 'public, max-age=0, must-revalidate');
+      assert.equal(res.headers['Vercel-CDN-Cache-Control'], 'max-age=15');
     }
     for (const failure of [
       async () => ({ ok: false }),
@@ -48,6 +53,8 @@ test('Last.fm backend handles live, idle, empty, and failure responses without e
       res = response();
       await handler({ method: 'GET' }, res);
       assert.equal(res.code, 502);
+      assert.equal(res.headers['Cache-Control'], 'no-store');
+      assert.equal(res.headers['Vercel-CDN-Cache-Control'], 'no-store');
     }
   } finally {
     global.fetch = originalFetch;

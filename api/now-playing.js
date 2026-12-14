@@ -1,6 +1,14 @@
 // Last.fm credentials stay on the server; only public track metadata is returned.
-module.exports = async function handler(req, res) {
+function sendPlayback(res, body) {
+  // All visitors see the same public track. Only Vercel can reuse it for 15 seconds.
+  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+  res.setHeader('Vercel-CDN-Cache-Control', 'max-age=15');
+  return res.status(200).json(body);
+}
+
+export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Vercel-CDN-Cache-Control', 'no-store');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
@@ -22,8 +30,8 @@ module.exports = async function handler(req, res) {
     const tracks = data.recenttracks.track;
     const track = Array.isArray(tracks) ? tracks[0] : tracks;
     const profile = 'https://www.last.fm/user/' + encodeURIComponent(user);
-    if (!track) return res.status(200).json({ playing: false, track: null, profile });
-    return res.status(200).json({
+    if (!track) return sendPlayback(res, { playing: false, track: null, profile });
+    return sendPlayback(res, {
       playing: track['@attr']?.nowplaying === 'true',
       profile,
       track: {
@@ -38,4 +46,4 @@ module.exports = async function handler(req, res) {
     // Do not log the request URL: it contains the API key.
     return res.status(502).json({ error: 'unavailable' });
   }
-};
+}

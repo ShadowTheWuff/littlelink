@@ -26,4 +26,7 @@ The page checks every 30 seconds while visible, pauses when hidden, and checks
 again on return. If Last.fm reports no current track, the most recent track is
 clearly labelled as last listened to. Errors clear the previous live status.
 
+Vercel can reuse a successful public playback response for 15 seconds per
+region. Browsers revalidate on each check. Errors are never cached.
+
 Validation: `node --test test-now-playing.cjs`.
