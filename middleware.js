@@ -5,7 +5,6 @@
 // Check sanctions against current OFAC guidance before relying on this list:
 // https://ofac.treasury.gov/sanctions-programs-and-country-information
 import { flagsClient } from '@vercel/flags-core';
-import { turnstileGate } from './lib/turnstile.js';
 
 const SANCTIONED_COUNTRIES = new Set([
   'CU', // Cuba
@@ -27,9 +26,6 @@ export const config = {
 export function createMiddleware(
   evaluateUkBlock = async () =>
     (await flagsClient.evaluate('geo-block-enabled', true)).value,
-  gate = turnstileGate,
-  evaluateTurnstile = async () =>
-    (await flagsClient.evaluate('cf-turnsite', true)).value,
 ) {
   return async function middleware(request) {
     const country = header(request, 'x-vercel-ip-country');
@@ -54,14 +50,9 @@ export function createMiddleware(
       if (ukBlockEnabled) return blockedResponse(403, country);
     }
 
-    // Only an explicit false disables Turnstile. A missing flag or evaluation
-    // error retains the gate, including its existing fail-closed configuration.
-    try {
-      if ((await evaluateTurnstile()) === false) return;
-    } catch (error) {
-      console.error('Unable to evaluate cf-turnsite; defaulting to ON', error);
-    }
-    return gate(request);
+    // Allow requests that pass the geographic restrictions.
+    // Bot protection is handled separately by Vercel.
+    return;
   };
 }
 
