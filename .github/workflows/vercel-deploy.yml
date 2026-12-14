@@ -1,10 +1,14 @@
+
 name: Deploy to Vercel
 
 # Deploys through the Vercel CLI on GitHub's own runners, instead of Vercel's
 # own Git integration (switched off in vercel.json so nothing deploys twice).
-# Every run, pull requests included, deploys to production.
+#
+# Pushes to main and manual workflow runs deploy to production.
+# Pull requests run tests without accessing production secrets.
 #
 # Needs repository secrets VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID.
+
 on:
   push:
     branches: [main]
@@ -14,29 +18,73 @@ on:
 permissions:
   contents: read
 
-# One production deploy at a time, queued rather than cancelled mid-upload.
-concurrency:
-  group: vercel-production
-  cancel-in-progress: false
-
-env:
-  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-
 jobs:
-  deploy:
-    # Pull requests from forks get no secrets, so they have nothing to deploy with.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+  # Test pull requests without deploying to production.
+  # This also prevents Dependabot workflows from failing due to missing secrets.
+  test:
+    name: Test pull request
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+
+    steps:
+      # Check out the repository source code.
+      - uses: actions/checkout@v4
+
+      # Configure Node.js and restore cached npm package downloads.
+      # The cache is automatically invalidated when package-lock.json changes.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      # Install dependencies using the committed lockfile.
+      - name: Install dependencies
+        run: npm ci
+
+      # Compile BotID into browser-compatible JavaScript.
+      - name: Compile BotID
+        run: |
+          npx --no-install esbuild src/botid.js \
+            --bundle \
+            --minify \
+            --platform=browser \
+            --outfile=js/botid.js
+
+      # Run the repository's automated tests.
+      - name: Run tests
+        run: npm test
+
+  deploy:
+    name: Deploy to Vercel Production
+
+    # Pull requests are tested separately and never deploy to production.
+    if: github.event_name != 'pull_request'
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
     permissions:
       contents: read
-      pull-requests: write
+
+    # One production deploy at a time, queued rather than cancelled mid-upload.
+    concurrency:
+      group: vercel-production
+      cancel-in-progress: false
+
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
     environment:
       name: Production
       url: ${{ steps.deploy.outputs.url }}
+
     steps:
+      # Check out the repository source code.
       - uses: actions/checkout@v4
 
+      # Verify that all required Vercel credentials are available.
       - name: Check Vercel secrets
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
@@ -45,18 +93,42 @@ jobs:
           [ -n "$VERCEL_TOKEN" ] || missing="$missing VERCEL_TOKEN"
           [ -n "$VERCEL_ORG_ID" ] || missing="$missing VERCEL_ORG_ID"
           [ -n "$VERCEL_PROJECT_ID" ] || missing="$missing VERCEL_PROJECT_ID"
+
           if [ -n "$missing" ]; then
             echo "::error::Missing repository secrets:$missing"
             exit 1
           fi
 
+      # Configure Node.js and restore cached npm package downloads.
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
+          cache-dependency-path: package-lock.json
 
+      # Install dependencies using the committed lockfile.
+      - name: Install dependencies
+        run: npm ci
+
+      # Automatically rebuild the BotID browser bundle before deployment.
+      # This prevents an outdated js/botid.js from being deployed.
+      - name: Compile BotID
+        run: |
+          npx --no-install esbuild src/botid.js \
+            --bundle \
+            --minify \
+            --platform=browser \
+            --outfile=js/botid.js
+
+      # Ensure the application passes its tests before deployment.
+      - name: Run tests
+        run: npm test
+
+      # Install the Vercel CLI on the GitHub Actions runner.
       - name: Install Vercel CLI
         run: npm install --global vercel@latest
 
+      # Download the Vercel project configuration and production settings.
       - name: Pull Vercel project settings
         run: vercel pull --yes --environment=production --token="${{ secrets.VERCEL_TOKEN }}"
 
@@ -65,6 +137,8 @@ jobs:
       - name: Build
         run: vercel build --prod --token="${{ secrets.VERCEL_TOKEN }}"
 
+      # Upload the prebuilt website to Vercel production.
+      # Save the deployment URL in the GitHub environment and job summary.
       - name: Deploy
         id: deploy
         run: |
@@ -72,22 +146,3 @@ jobs:
           url=$(vercel deploy --prebuilt --prod --token="${{ secrets.VERCEL_TOKEN }}")
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "Deployed to $url (production)" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Comment deployment URL
-        if: github.event_name == 'pull_request'
-        uses: actions/github-script@v7
-        env:
-          DEPLOY_URL: ${{ steps.deploy.outputs.url }}
-        with:
-          script: |
-            const marker = '<!-- vercel-deploy -->';
-            const body = `${marker}\nDeployed ${context.sha.slice(0, 7)} to production: ${process.env.DEPLOY_URL}`;
-            const { owner, repo } = context.repo;
-            const issue_number = context.issue.number;
-            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
-            const existing = comments.find(c => c.body && c.body.startsWith(marker));
-            if (existing) {
-              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
-            } else {
-              await github.rest.issues.createComment({ owner, repo, issue_number, body });
-            }
