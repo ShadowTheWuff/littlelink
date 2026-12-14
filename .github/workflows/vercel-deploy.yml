@@ -18,6 +18,10 @@ on:
 permissions:
   contents: read
 
+# Show stack traces for deprecated Node.js APIs during CI and deployment.
+env:
+  NODE_OPTIONS: "--trace-deprecation"
+
 jobs:
   # Test pull requests without deploying to production.
   # This also prevents Dependabot workflows from failing due to missing secrets.
@@ -34,7 +38,7 @@ jobs:
       # The cache is automatically invalidated when package-lock.json changes.
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
           cache-dependency-path: package-lock.json
 
@@ -102,7 +106,7 @@ jobs:
       # Configure Node.js and restore cached npm package downloads.
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
           cache-dependency-path: package-lock.json
 
