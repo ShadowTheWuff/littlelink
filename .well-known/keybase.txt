@@ -1,0 +1,56 @@
+==================================================================
+https://keybase.io/shadowthewufff
+--------------------------------------------------------------------
+
+I hereby claim:
+
+  * I am an admin of https://me.shadowdewuff.gay
+  * I am shadowthewufff (https://keybase.io/shadowthewufff) on keybase.
+  * I have a public key ASCqZWXSf5a75ClwdZK05pBtMA6zwo7_FZRb0cWbWexOQAo
+
+To do so, I am signing this object:
+
+{
+  "body": {
+    "key": {
+      "eldest_kid": "0120aa6565d27f96bbe429707592b4e6906d300eb3c28eff15945bd1c59b59ec4e400a",
+      "host": "keybase.io",
+      "kid": "0120aa6565d27f96bbe429707592b4e6906d300eb3c28eff15945bd1c59b59ec4e400a",
+      "uid": "8f67a9bca604dcb3b9bb56acfee9f219",
+      "username": "shadowthewufff"
+    },
+    "merkle_root": {
+      "ctime": 1798220953,
+      "hash": "ad2ac689f0f4f0e7b4a1a0ebda0c003c33b957d9c619de83f3c98ea265ac1c1bb57c2aaedb8c33caf25ecaa26ef74a8c585a98baeffe0141296c7d01d1df470f",
+      "hash_meta": "541d16b71edd2b322cbe0f9c159ea69e2042bbe1b966d540890d1f3ae03c122c",
+      "seqno": 27949694
+    },
+    "service": {
+      "entropy": "rl0QQqfJmu2uu8as9f8ae/fD",
+      "hostname": "me.shadowdewuff.gay",
+      "protocol": "https:"
+    },
+    "type": "web_service_binding",
+    "version": 2
+  },
+  "client": {
+    "name": "keybase.io go client",
+    "version": "6.6.3"
+  },
+  "ctime": 1798220985,
+  "expire_in": 504576000,
+  "prev": "35050efad116513fb836ffb2c8c3a39a6e07b3285f686fb587575027c3ad7c76",
+  "seqno": 4,
+  "tag": "signature"
+}
+
+which yields the signature:
+
+hKRib2R5hqhkZXRhY2hlZMOpaGFzaF90eXBlCqNrZXnEIwEgqmVl0n+Wu+QpcHWStOaQbTAOs8KO/xWUW9HFm1nsTkAKp3BheWxvYWTESpcCBMQgNQUO+tEWUT+4Nv+yyMOjmm4HsyhfaG+1h1dQJ8OtfHbEIDoxITBEAN0cbr7jMaAHc1t8+L5zJ5Il37kk8vKPRclXAgHCo3NpZ8RAQSqbkEHBRuBKoy9ELtAPS9ca1QXEoufT08F5mjiV+IK33FhS6i8VlyIyTZ2sn7qDeYTJAuUSSWcei5g/WyqlBqhzaWdfdHlwZSCkaGFzaIKkdHlwZQildmFsdWXEICoXTxQPJBc99PNrudaehypfD7j0OPjvjgXgP3fsDCB2o3RhZ80CAqd2ZXJzaW9uAQ==
+
+And finally, I am proving ownership of this host by posting or
+appending to this document.
+
+View my publicly-auditable identity here: https://keybase.io/shadowthewufff
+
+==================================================================
