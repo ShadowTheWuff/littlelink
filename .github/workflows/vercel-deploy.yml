@@ -36,7 +36,7 @@ jobs:
 
       # Configure Node.js and restore cached npm package downloads.
       # The cache is automatically invalidated when package-lock.json changes.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -104,7 +104,7 @@ jobs:
           fi
 
       # Configure Node.js and restore cached npm package downloads.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
