@@ -32,7 +32,7 @@ jobs:
 
     steps:
       # Check out the repository source code.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Configure Node.js and restore cached npm package downloads.
       # The cache is automatically invalidated when package-lock.json changes.
@@ -86,7 +86,7 @@ jobs:
 
     steps:
       # Check out the repository source code.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Verify that all required Vercel credentials are available.
       - name: Check Vercel secrets
