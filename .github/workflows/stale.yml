@@ -1,0 +1,68 @@
+
+name: Stale Issues and Pull Requests
+
+on:
+  # Run daily at 06:00 UTC
+  schedule:
+    - cron: "0 6 * * *"
+
+  # Allow manual execution
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  stale:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Manage stale issues and pull requests
+        uses: actions/stale@v11.0.0
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+
+          # Mark inactive items as stale after 60 days
+          days-before-stale: 60
+
+          # Close them after another 14 days of inactivity
+          days-before-close: 14
+
+          # Warning messages
+          stale-issue-message: >
+            This issue has been marked as stale due to
+            60 days of inactivity.
+
+          stale-pr-message: >
+            This pull request has been marked as stale
+            due to 60 days of inactivity.
+
+          # Closing messages
+          close-issue-message: >
+            This issue has been closed due to inactivity.
+
+          close-pr-message: >
+            This pull request has been closed due to inactivity.
+
+          # Labels
+          stale-issue-label: stale
+          stale-pr-label: stale
+
+          # Protect important issues and pull requests
+          exempt-issue-labels: security, pinned, keep-open
+          exempt-pr-labels: security, pinned, keep-open, dependencies
+
+          # Remove stale status when activity resumes
+          remove-stale-when-updated: true
+
+          # Maximum operations per execution
+          operations-per-run: 100
+
+          # Do not delete branches when closing pull requests
+          delete-branch: false
+
+          # Test without making changes
+          debug-only: true

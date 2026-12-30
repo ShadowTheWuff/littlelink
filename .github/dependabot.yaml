@@ -26,3 +26,11 @@ updates:
     labels:
       - "dependencies"
     open-pull-requests-limit: 10
+
+  - package-ecosystem: "devcontainers"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    assignees:
+      - "ShadowTheWuff"
+    open-pull-requests-limit: 10
